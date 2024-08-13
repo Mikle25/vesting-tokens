@@ -1,7 +1,7 @@
 export const ONE_SECONDS = 1000;
 
-vesting = 5m
-cliff = 4m
+// vesting = 5m
+// cliff = 4m
 
 export const VESTING_PARAMS = {
   dateStart: Math.floor(Date.now() / ONE_SECONDS),
@@ -10,3 +10,9 @@ export const VESTING_PARAMS = {
   interval: 86400,
   revocable: true
 };
+
+export const MAX_BUY_TOKENS = 15000;
+
+export const EXCHANGE_RATE = 0.000001;
+
+export * from "./formSchemas";

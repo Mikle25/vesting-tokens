@@ -1,5 +1,13 @@
-import { Flex, Box, Button, Text, Input } from "@chakra-ui/react";
-import { ChangeEvent, useCallback, useState } from "react";
+import {
+  Flex,
+  Box,
+  Button,
+  Text,
+  Input,
+  FormControl,
+  FormErrorMessage
+} from "@chakra-ui/react";
+import { ChangeEvent, useCallback, useMemo, useState } from "react";
 import { parseEther } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { useAccount, useSendTransaction, useWriteContract } from "wagmi";
@@ -7,8 +15,12 @@ import { VESTING_ABI__factory } from "../../../interfaces/typechain";
 import { useAddressesContext } from "../../../hooks/context/useAddressesContext";
 import { useChainId } from "../../../hooks/useChainId";
 import { useTrxContext } from "../../../store/trxContext";
-import { VESTING_PARAMS } from "../../../constants";
-import { handlerInput } from "../../../utils";
+import {
+  BUY_TOKENS_SCHEMAS,
+  EXCHANGE_RATE,
+  VESTING_PARAMS
+} from "../../../constants";
+import { handlerInput, validateInput } from "../../../utils";
 
 const privateKey = import.meta.env.VITE_OWNER_PRIVATE_KEY;
 const ownerAccount = privateKeyToAccount(`0x${privateKey}`);
@@ -23,13 +35,14 @@ const BuyTokens = () => {
 
   const [valueBuy, setValueBuy] = useState("");
   const [valuePay, setValuePay] = useState("");
-  const exchangeRate = 0.000001;
 
   const handleInputBuyChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = handlerInput(e, setValueBuy);
 
     if (value) {
-      setValuePay(String(+value * exchangeRate));
+      setValuePay(String(+value * EXCHANGE_RATE));
+    } else if (value === "") {
+      setValuePay("");
     }
   };
 
@@ -37,9 +50,15 @@ const BuyTokens = () => {
     const value = handlerInput(e, setValuePay);
 
     if (value) {
-      setValueBuy(String(+value / exchangeRate));
+      setValueBuy(String(+value / EXCHANGE_RATE));
+    } else if (value === "") {
+      setValueBuy("");
     }
   };
+
+  const buyErrorMessage = useMemo(() => {
+    return validateInput(BUY_TOKENS_SCHEMAS, valueBuy);
+  }, [valueBuy]);
 
   const createVesting = useCallback(async () => {
     const { dateLocked, dateStart, duration, interval, revocable } =
@@ -98,26 +117,29 @@ const BuyTokens = () => {
       borderColor="gray.700"
       borderRadius="8px"
     >
-      <Flex
-        flexDir="column"
-        border="1px solid"
-        borderColor="gray.700"
-        borderRadius="8px"
-        p="10px 16px"
-      >
-        <Text>You buy</Text>
-        <Flex justifyContent="space-between" gap="5px">
-          <Box>LEKS</Box>
-          <Input
-            type="string"
-            variant="unstyled"
-            value={valueBuy}
-            onChange={(e) => handleInputBuyChange(e)}
-            placeholder="Enter amount"
-            w="50%"
-          />
+      <FormControl isInvalid={!!buyErrorMessage}>
+        <Flex
+          flexDir="column"
+          border="1px solid"
+          borderColor="gray.700"
+          borderRadius="8px"
+          p="10px 16px"
+        >
+          <Text>You buy</Text>
+          <Flex justifyContent="space-between" gap="5px">
+            <Box>LEKS</Box>
+            <Input
+              type="string"
+              variant="unstyled"
+              value={valueBuy}
+              onChange={(e) => handleInputBuyChange(e)}
+              placeholder="Enter amount"
+              w="50%"
+            />
+          </Flex>
         </Flex>
-      </Flex>
+        <FormErrorMessage>{buyErrorMessage}</FormErrorMessage>
+      </FormControl>
 
       <Flex
         flexDir="column"
@@ -132,6 +154,7 @@ const BuyTokens = () => {
           <Input
             type="string"
             variant="unstyled"
+            max={15000}
             value={valuePay}
             onChange={(e) => handleInputPayChange(e)}
             placeholder="Enter amount"
@@ -147,7 +170,7 @@ const BuyTokens = () => {
         p="10px"
       >
         <Text>
-          1 LEKS = {exchangeRate} {currentChain?.nativeCurrency.symbol}
+          1 LEKS = {EXCHANGE_RATE} {currentChain?.nativeCurrency.symbol}
         </Text>
       </Flex>
 

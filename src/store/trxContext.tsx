@@ -48,7 +48,6 @@ export const TrxContext = createContext<ITrxContext>({
 const TrxProvider: FC<PropsWithChildren> = ({ children }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const client = useClient();
-  console.log("🚀 ~ client:", client?.chain.blockExplorers?.default.url);
 
   const [{ hash, status, callback }, setStatusInfo] =
     useState<StatuseInfo>(defaultStatus);

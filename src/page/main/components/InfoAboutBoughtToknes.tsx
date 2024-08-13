@@ -104,8 +104,8 @@ const InfoAboutBoughtToknes = () => {
                     {formatUnits(e?.amount)} {e?.symbol}
                   </Text>
                   <Text>
-                    Cliff: {moment(e.cliff).format("MMM Do YY, h:mm a")} |
-                    Vesting: {moment(e.duration).format("MMM Do YY, h:mm a")}
+                    Cliff: {moment(e.cliff).format("l")} | Vesting:{" "}
+                    {moment(e.duration).format("l")}
                   </Text>
                 </Flex>
               ))}
