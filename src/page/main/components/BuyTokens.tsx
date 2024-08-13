@@ -18,6 +18,7 @@ import { useTrxContext } from "../../../store/trxContext";
 import {
   BUY_TOKENS_SCHEMAS,
   EXCHANGE_RATE,
+  stepsBuyAndCreateVesting,
   VESTING_PARAMS
 } from "../../../constants";
 import { handlerInput, validateInput } from "../../../utils";
@@ -26,15 +27,15 @@ const privateKey = import.meta.env.VITE_OWNER_PRIVATE_KEY;
 const ownerAccount = privateKeyToAccount(`0x${privateKey}`);
 
 const BuyTokens = () => {
-  const { setStatusInfo, onOpen } = useTrxContext();
+  const { setStatusInfo, onOpen, setSteps } = useTrxContext();
   const { address } = useAccount();
   const { vestingAddress } = useAddressesContext();
   const currentChain = useChainId();
   const { sendTransactionAsync: buyToken } = useSendTransaction();
   const { writeContractAsync } = useWriteContract();
 
-  const [valueBuy, setValueBuy] = useState("");
-  const [valuePay, setValuePay] = useState("");
+  const [valueBuy, setValueBuy] = useState<string | undefined>(undefined);
+  const [valuePay, setValuePay] = useState<string | undefined>(undefined);
 
   const handleInputBuyChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = handlerInput(e, setValueBuy);
@@ -56,13 +57,15 @@ const BuyTokens = () => {
     }
   };
 
-  const buyErrorMessage = useMemo(() => {
+  const buyValidateInput = useMemo(() => {
     return validateInput(BUY_TOKENS_SCHEMAS, valueBuy);
   }, [valueBuy]);
 
   const createVesting = useCallback(async () => {
     const { dateLocked, dateStart, duration, interval, revocable } =
       VESTING_PARAMS;
+
+    if (valueBuy === undefined) return;
 
     try {
       const _trx = await writeContractAsync({
@@ -81,10 +84,10 @@ const BuyTokens = () => {
         account: ownerAccount
       });
 
-      setStatusInfo({ hash: _trx, status: null });
+      setStatusInfo({ hash: _trx, status: null, step: 2 });
 
-      setValueBuy("");
-      setValuePay("");
+      setValueBuy(undefined);
+      setValuePay(undefined);
     } catch (e) {
       console.error(e);
       setStatusInfo({ hash: undefined, status: "reverted" });
@@ -92,17 +95,24 @@ const BuyTokens = () => {
   }, [address, valueBuy, vestingAddress]);
 
   const handleBuyTokens = async () => {
+    if (valuePay === undefined) return;
     try {
+      setSteps(stepsBuyAndCreateVesting);
       onOpen();
       const _trx = await buyToken({
         to: "0xff5a640A3e5f5A1a3b08B0841e069e255f76D3C7",
         value: parseEther(valuePay)
       });
 
-      setStatusInfo({ hash: _trx, status: null, callback: createVesting });
+      setStatusInfo({
+        hash: _trx,
+        status: null,
+        callback: createVesting,
+        step: 1
+      });
     } catch (e) {
       console.error(e);
-      setStatusInfo({ hash: undefined, status: "reverted" });
+      setStatusInfo({ hash: undefined, status: "reverted", step: 0 });
     }
   };
 
@@ -117,7 +127,7 @@ const BuyTokens = () => {
       borderColor="gray.700"
       borderRadius="8px"
     >
-      <FormControl isInvalid={!!buyErrorMessage}>
+      <FormControl isInvalid={!!buyValidateInput.errorMessage}>
         <Flex
           flexDir="column"
           border="1px solid"
@@ -138,7 +148,9 @@ const BuyTokens = () => {
             />
           </Flex>
         </Flex>
-        <FormErrorMessage>{buyErrorMessage}</FormErrorMessage>
+        {buyValidateInput.isEdit && buyValidateInput.errorMessage && (
+          <FormErrorMessage>{buyValidateInput.errorMessage}</FormErrorMessage>
+        )}
       </FormControl>
 
       <Flex
@@ -177,7 +189,7 @@ const BuyTokens = () => {
       <Button
         colorScheme="blue"
         onClick={handleBuyTokens}
-        isDisabled={!valueBuy.length || !valuePay.length}
+        isDisabled={!valueBuy?.length || !valuePay?.length}
       >
         Buy
       </Button>

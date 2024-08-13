@@ -4,7 +4,8 @@ const explorerType = {
   trx: "tx"
 };
 
-export const shortenAddress = (address: string, start = 5, end = 4) => {
+export const shortenAddress = (address?: string, start = 5, end = 4) => {
+  if (!address) return "";
   return address.slice(0, start) + "..." + address.slice(-end);
 };
 
@@ -24,6 +25,6 @@ export const generateExplorerLink = (
   hash: string | undefined,
   type: keyof typeof explorerType
 ) => {
-  if (!url || hash) return "";
+  if (url === undefined || hash === undefined) return "";
   return `${url}/${explorerType[type]}/${hash}`;
 };

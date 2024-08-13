@@ -16,3 +16,4 @@ export const MAX_BUY_TOKENS = 15000;
 export const EXCHANGE_RATE = 0.000001;
 
 export * from "./formSchemas";
+export * from "./stepsTrx";

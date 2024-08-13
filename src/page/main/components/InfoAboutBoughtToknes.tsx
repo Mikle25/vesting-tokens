@@ -12,11 +12,13 @@ import useSWR from "swr";
 import { BigNumber } from "@ethersproject/bignumber";
 import moment from "moment";
 import { ONE_SECONDS } from "../../../constants";
+import { useTrxContext } from "../../../store/trxContext";
 
 const InfoAboutBoughtToknes = () => {
   const { address } = useAccount();
   const currentChain = useChainId();
   const config = useConfig();
+  const { isStatuse } = useTrxContext();
 
   const { vestingAddress, tokenAddress } = useAddressesContext();
 
@@ -67,7 +69,7 @@ const InfoAboutBoughtToknes = () => {
     }
   };
 
-  const { data, isLoading } = useSWR([address], fetcher, {
+  const { data, isLoading } = useSWR([address, isStatuse], fetcher, {
     fallbackData: []
   });
 
