@@ -7,6 +7,9 @@ export const Modal = defineStyleConfig({
     wieb: {
       dialog: {
         bg: "blue.900"
+      },
+      overlay: {
+        bg: "blackAlpha.800"
       }
     }
   },

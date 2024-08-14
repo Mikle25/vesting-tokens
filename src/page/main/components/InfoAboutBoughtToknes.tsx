@@ -1,4 +1,12 @@
-import { Flex, Text, Spinner, Center } from "@chakra-ui/react";
+import {
+  Flex,
+  Text,
+  Spinner,
+  Center,
+  Divider,
+  Heading,
+  Icon
+} from "@chakra-ui/react";
 import { useAccount, useConfig } from "wagmi";
 import { useAddressesContext } from "../../../hooks/context/useAddressesContext";
 import {
@@ -13,6 +21,8 @@ import { BigNumber } from "@ethersproject/bignumber";
 import moment from "moment";
 import { ONE_SECONDS } from "../../../constants";
 import { useTrxContext } from "../../../store/trxContext";
+import { shortenAddress } from "../../../utils";
+import { ArrowForwardIcon } from "@chakra-ui/icons";
 
 const InfoAboutBoughtToknes = () => {
   const { address } = useAccount();
@@ -53,10 +63,13 @@ const InfoAboutBoughtToknes = () => {
         contracts: vestingInfoContract
       });
 
-      console.log("vestingInfoResp", vestingInfoResp);
+      let totalAmount = BigNumber.from(0);
 
-      return vestingInfoResp.map((e) => {
+      const vestingInfo = vestingInfoResp.map((e) => {
         const result = e.result as any;
+
+        totalAmount = totalAmount.add(BigNumber.from(result.totalAmount));
+
         return {
           symbol: symbol,
           amount: BigNumber.from(result?.totalAmount),
@@ -66,13 +79,27 @@ const InfoAboutBoughtToknes = () => {
           ).toISOString()
         };
       });
+
+      return {
+        vestingInfo,
+        totalInfo: {
+          amount: totalAmount,
+          symbol: symbol
+        }
+      };
     } catch (e) {
       console.error(e);
     }
   };
 
   const { data, isLoading } = useSWR([address, isStatuse], fetcher, {
-    fallbackData: []
+    fallbackData: {
+      vestingInfo: [],
+      totalInfo: {
+        amount: BigNumber.from(0),
+        symbol: ""
+      }
+    }
   });
 
   return (
@@ -85,7 +112,7 @@ const InfoAboutBoughtToknes = () => {
       borderColor="gray.700"
       borderRadius="8px"
     >
-      {data?.length ? (
+      {data?.vestingInfo?.length ? (
         isLoading ? (
           <Center w="100%">
             <Spinner
@@ -97,13 +124,17 @@ const InfoAboutBoughtToknes = () => {
             />
           </Center>
         ) : (
-          <Flex flexDir="column" gap="10px">
-            <Text>{address}</Text>
-            <Text>{currentChain?.name}</Text>
+          <Flex w="100%" flexDir="column" gap="10px">
+            <Text fontWeight="600">
+              Your adddress: {shortenAddress(address, 10, 10)}
+            </Text>
+            <Text fontWeight="600">Network: {currentChain?.name}</Text>
 
-            <Flex flexDir="column" gap="15px">
-              {data?.map((e, i) => (
-                <Flex flexDir="column" key={i}>
+            <Divider />
+
+            <Flex flexDir="column" gap="15px" maxH="500px" overflow="auto">
+              {data.vestingInfo?.map((e, i) => (
+                <Flex flexDir="column" gap="6px" key={i}>
                   <Text>
                     {formatUnits(e?.amount)} {e?.symbol}
                   </Text>
@@ -114,11 +145,19 @@ const InfoAboutBoughtToknes = () => {
                 </Flex>
               ))}
             </Flex>
+
+            <Divider />
+
+            <Heading size="md">
+              Total amount: {formatUnits(data.totalInfo.amount)}{" "}
+              {data.totalInfo.symbol}
+            </Heading>
           </Flex>
         )
       ) : (
-        <Flex w="100%" alignItems="center" justifyContent="center">
-          <Text>Not available</Text>
+        <Flex w="100%" gap="10px" alignItems="center" justifyContent="center">
+          <Text>Not available. Proceed to purchase</Text>
+          <Icon as={ArrowForwardIcon} boxSize={10} />
         </Flex>
       )}
     </Flex>

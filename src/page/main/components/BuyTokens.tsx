@@ -27,6 +27,7 @@ import {
   VESTING_PARAMS
 } from "../../../constants";
 import { handlerInput, validateInput } from "../../../utils";
+import { ChevronDownIcon } from "@chakra-ui/icons";
 
 const privateKey = import.meta.env.VITE_OWNER_PRIVATE_KEY;
 const ownerAccount = privateKeyToAccount(`0x${privateKey}`);
@@ -144,9 +145,10 @@ const BuyTokens = () => {
           borderColor="gray.700"
           borderRadius="8px"
           p="10px 16px"
+          gap="6px"
         >
           <Text>You buy</Text>
-          <Flex justifyContent="space-between" gap="5px">
+          <Flex justifyContent="space-between" alignItems="end" gap="5px">
             <Box>LEKS</Box>
             <Input
               type="string"
@@ -155,6 +157,7 @@ const BuyTokens = () => {
               onChange={(e) => handleInputBuyChange(e)}
               placeholder="Enter amount"
               w="50%"
+              fontSize="22px"
             />
           </Flex>
         </Flex>
@@ -169,12 +172,19 @@ const BuyTokens = () => {
         borderColor="gray.700"
         borderRadius="8px"
         p="10px"
+        gap="8px"
       >
         <Text>You pay</Text>
-        <Flex alignItems="center" justifyContent="space-between" gap="5px">
+        <Flex alignItems="end" justifyContent="space-between" gap="5px">
           <Menu>
-            <MenuButton padding="0px" bg="transparent">
-              {paymentAddress.name}
+            <MenuButton
+              borderRadius="md"
+              borderWidth="1px"
+              borderColor="gray.700"
+              padding="8px"
+              bg="transparent"
+            >
+              {paymentAddress.name} <ChevronDownIcon />
             </MenuButton>
             <MenuList bg="gray.800" border="none">
               {paymentAddresses.map((e) => (
@@ -198,6 +208,7 @@ const BuyTokens = () => {
             onChange={(e) => handleInputPayChange(e)}
             placeholder="Enter amount"
             w="50%"
+            fontSize="22px"
           />
         </Flex>
       </Flex>

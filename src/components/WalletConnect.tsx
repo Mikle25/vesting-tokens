@@ -1,5 +1,4 @@
 import {
-  Box,
   Button,
   Flex,
   Modal,
@@ -9,35 +8,23 @@ import {
   ModalHeader,
   ModalOverlay,
   Text,
-  useDisclosure
+  useDisclosure,
+  Image
 } from "@chakra-ui/react";
-import React, { useEffect } from "react";
-import {
-  Connector,
-  useAccount,
-  useChainId,
-  useConnect,
-  useDisconnect,
-  useSwitchChain
-} from "wagmi";
+import React from "react";
+import { Connector, useAccount, useConnect, useDisconnect } from "wagmi";
 import { shortenAddress } from "../utils";
 
+import WalletConnectIcon from "../assets/wallet-connect.svg";
+
 const WalletConnect = () => {
-  const { address, isConnected, chainId } = useAccount();
+  const { address, isConnected, chain } = useAccount();
   const { disconnect } = useDisconnect();
-  const chainIdProvider = useChainId();
-
-  const { chains, switchChain } = useSwitchChain();
-
-  useEffect(() => {
-    if (chains.find((el) => el.id === chainId) === undefined) {
-      switchChain({ chainId: chainIdProvider });
-    }
-  }, [chainId, chainIdProvider, chains, switchChain]);
 
   if (isConnected) {
     return (
-      <Flex alignItems="center" gap="5px">
+      <Flex alignItems="center" gap="10px">
+        <Text color="blue.600">{chain?.name}</Text>
         <Text color="blue.600">{shortenAddress(address as string)}</Text>
         <Button
           size="sm"
@@ -65,6 +52,15 @@ const WalletModal = () => {
   const handleConnect = (connector: Connector) => {
     connect({ connector });
   };
+
+  const _connectors = connectors.map((e) => {
+    if (!e.icon) {
+      return { ...e, icon: WalletConnectIcon };
+    }
+
+    return e;
+  });
+
   return (
     <>
       <Button size="sm" colorScheme="blue" onClick={onOpen}>
@@ -76,16 +72,21 @@ const WalletModal = () => {
         <ModalContent>
           <ModalHeader>Wallet connect</ModalHeader>
           <ModalCloseButton />
-          <ModalBody>
-            <Flex flexDir="column" gap="5px">
-              {connectors.map((connector) => (
-                <Box
+          <ModalBody padding="20px 16px">
+            <Flex flexDir="column" gap="20px">
+              {_connectors.map((connector) => (
+                <Flex
+                  alignItems="center"
                   cursor="pointer"
+                  gap="12px"
                   key={connector.name}
                   onClick={() => handleConnect(connector)}
                 >
-                  {connector.name}
-                </Box>
+                  <Image src={connector?.icon} w="35px" h="35px" />
+                  <Text fontSize="20px" fontWeight="600">
+                    {connector.name}
+                  </Text>
+                </Flex>
               ))}
             </Flex>
           </ModalBody>
