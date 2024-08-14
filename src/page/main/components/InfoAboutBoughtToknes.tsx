@@ -124,7 +124,7 @@ const InfoAboutBoughtToknes = () => {
             />
           </Center>
         ) : (
-          <Flex w="100%" flexDir="column" gap="10px">
+          <Flex w="100%" flexDir="column" gap="10px" h="500px">
             <Text fontWeight="600">
               Your adddress: {shortenAddress(address, 10, 10)}
             </Text>
@@ -132,7 +132,7 @@ const InfoAboutBoughtToknes = () => {
 
             <Divider />
 
-            <Flex flexDir="column" gap="15px" maxH="500px" overflow="auto">
+            <Flex flexDir="column" gap="15px" overflow="auto">
               {data.vestingInfo?.map((e, i) => (
                 <Flex flexDir="column" gap="6px" key={i}>
                   <Text>
