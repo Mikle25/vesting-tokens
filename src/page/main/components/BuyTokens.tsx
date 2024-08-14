@@ -5,7 +5,11 @@ import {
   Text,
   Input,
   FormControl,
-  FormErrorMessage
+  FormErrorMessage,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList
 } from "@chakra-ui/react";
 import { ChangeEvent, useCallback, useMemo, useState } from "react";
 import { parseEther } from "viem";
@@ -18,6 +22,7 @@ import { useTrxContext } from "../../../store/trxContext";
 import {
   BUY_TOKENS_SCHEMAS,
   EXCHANGE_RATE,
+  paymentAddresses,
   stepsBuyAndCreateVesting,
   VESTING_PARAMS
 } from "../../../constants";
@@ -36,6 +41,8 @@ const BuyTokens = () => {
 
   const [valueBuy, setValueBuy] = useState<string | undefined>(undefined);
   const [valuePay, setValuePay] = useState<string | undefined>(undefined);
+
+  const [paymentAddress, setPaymentAddress] = useState(paymentAddresses[0]);
 
   const handleInputBuyChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = handlerInput(e, setValueBuy);
@@ -99,17 +106,20 @@ const BuyTokens = () => {
     try {
       setSteps(stepsBuyAndCreateVesting);
       onOpen();
-      const _trx = await buyToken({
-        to: "0xff5a640A3e5f5A1a3b08B0841e069e255f76D3C7",
-        value: parseEther(valuePay)
-      });
 
-      setStatusInfo({
-        hash: _trx,
-        status: null,
-        callback: createVesting,
-        step: 1
-      });
+      if (paymentAddress.name === "MATIC") {
+        const _trx = await buyToken({
+          to: paymentAddress.address as `0x${string}`,
+          value: parseEther(valuePay)
+        });
+
+        setStatusInfo({
+          hash: _trx,
+          status: null,
+          callback: createVesting,
+          step: 1
+        });
+      }
     } catch (e) {
       console.error(e);
       setStatusInfo({ hash: undefined, status: "reverted", step: 0 });
@@ -162,7 +172,24 @@ const BuyTokens = () => {
       >
         <Text>You pay</Text>
         <Flex alignItems="center" justifyContent="space-between" gap="5px">
-          <Box>{currentChain?.nativeCurrency.symbol}</Box>
+          <Menu>
+            <MenuButton padding="0px" bg="transparent">
+              {paymentAddress.name}
+            </MenuButton>
+            <MenuList bg="gray.800" border="none">
+              {paymentAddresses.map((e) => (
+                <MenuItem
+                  bg="gray.800"
+                  color={e.name === paymentAddress.name ? "blue.500" : "withe"}
+                  _hover={{ bg: "gray.500" }}
+                  key={e.address}
+                  onClick={() => setPaymentAddress(e)}
+                >
+                  {e.name}
+                </MenuItem>
+              ))}
+            </MenuList>
+          </Menu>
           <Input
             type="string"
             variant="unstyled"

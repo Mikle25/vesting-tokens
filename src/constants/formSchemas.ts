@@ -1,3 +1,5 @@
+import { MAX_BUY_TOKENS, MIN_BUY_TOKENS } from ".";
+
 export const BUY_TOKENS_SCHEMAS = [
   (value: string) => {
     if (value === "" || value === null || value === undefined) {
@@ -6,14 +8,14 @@ export const BUY_TOKENS_SCHEMAS = [
     return null;
   },
   (value: string) => {
-    if (+value < 10) {
-      return "Minimum number of tokens to purchase 10";
+    if (+value < MIN_BUY_TOKENS) {
+      return `Minimum number of tokens to purchase ${MIN_BUY_TOKENS}`;
     }
     return null;
   },
   (value: string) => {
-    if (+value > 15000) {
-      return "Maximum number of tokens to purchase 15000";
+    if (+value > MAX_BUY_TOKENS) {
+      return `Maximum number of tokens to purchase ${MAX_BUY_TOKENS}`;
     }
     return null;
   }

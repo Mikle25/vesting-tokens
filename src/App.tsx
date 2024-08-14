@@ -4,9 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import wagmiConfig from "./utils/w3";
 import theme from "./utils/theme";
 import DefaultLayout from "./layout/DefaultLayout";
-import { Routers } from "./router";
 import AddressesContractProvider from "./store";
 import TrxProvider from "./store/trxContext";
+import Main from "./page/main/Main";
 
 const queryClient = new QueryClient();
 
@@ -18,7 +18,7 @@ const App = () => {
           <DefaultLayout>
             <AddressesContractProvider>
               <TrxProvider>
-                <Routers />
+                <Main />
               </TrxProvider>
             </AddressesContractProvider>
           </DefaultLayout>

@@ -53,6 +53,8 @@ const InfoAboutBoughtToknes = () => {
         contracts: vestingInfoContract
       });
 
+      console.log("vestingInfoResp", vestingInfoResp);
+
       return vestingInfoResp.map((e) => {
         const result = e.result as any;
         return {
@@ -106,8 +108,8 @@ const InfoAboutBoughtToknes = () => {
                     {formatUnits(e?.amount)} {e?.symbol}
                   </Text>
                   <Text>
-                    Cliff: {moment(e.cliff).format("l")} | Vesting:{" "}
-                    {moment(e.duration).format("l")}
+                    Cliff: {moment(e.cliff).format("DD.MM.YYYY")} | Vesting:{" "}
+                    {moment(e.duration).format("DD.MM.YYYY")}
                   </Text>
                 </Flex>
               ))}
