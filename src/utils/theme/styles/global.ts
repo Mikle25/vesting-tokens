@@ -1,6 +1,6 @@
 export const global = {
   body: {
-    bg: "black",
+    bg: "#020617",
     color: "white"
   }
 };

@@ -9,32 +9,76 @@ import {
   ModalOverlay,
   Text,
   useDisclosure,
-  Image
+  Image,
+  IconButton,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
+  useMediaQuery
 } from "@chakra-ui/react";
-import React from "react";
 import { Connector, useAccount, useConnect, useDisconnect } from "wagmi";
 import { shortenAddress } from "../utils";
-
+import WalletIcon from "../assets/wallet.svg";
 import WalletConnectIcon from "../assets/wallet-connect.svg";
+import { CloseIcon, HamburgerIcon } from "@chakra-ui/icons";
 
 const WalletConnect = () => {
   const { address, isConnected } = useAccount();
   const { disconnect } = useDisconnect();
+  const [isMobile] = useMediaQuery("(max-width: 500px)");
+
+  const walletInfoComponent = (
+    <>
+      <Image src={WalletIcon} />
+      <Text fontSize="16px">{shortenAddress(address as string)}</Text>
+    </>
+  );
+
+  const disabledComponent = (
+    <Button
+      leftIcon={<CloseIcon boxSize={3} />}
+      fontSize="14px"
+      color="main.lightBlue"
+      borderColor="main.lightBlue"
+      _hover={{ bg: "transparent" }}
+      variant="outline"
+      onClick={() => {
+        disconnect();
+      }}
+    >
+      Disconnect
+    </Button>
+  );
 
   if (isConnected) {
+    if (isMobile) {
+      return (
+        <Menu>
+          <MenuButton
+            as={IconButton}
+            aria-label="Options"
+            icon={<HamburgerIcon color="main.lightBlue" />}
+            variant="outline"
+            borderColor="main.lightBlue"
+            _active={{ bg: "transparent" }}
+            _hover={{ bg: "transparent" }}
+            bg="transparent"
+          />
+          <MenuList>
+            <MenuItem alignItems="center" gap="10px">
+              {walletInfoComponent}
+            </MenuItem>
+            <MenuItem>{disabledComponent}</MenuItem>
+          </MenuList>
+        </Menu>
+      );
+    }
+
     return (
       <Flex alignItems="center" gap="10px">
-        <Text color="blue.600">{shortenAddress(address as string)}</Text>
-        <Button
-          size="sm"
-          colorScheme="blue"
-          variant="outline"
-          onClick={() => {
-            disconnect();
-          }}
-        >
-          Disconnect
-        </Button>
+        {walletInfoComponent}
+        {disabledComponent}
       </Flex>
     );
   }
@@ -63,7 +107,16 @@ const WalletModal = () => {
 
   return (
     <>
-      <Button size="sm" colorScheme="blue" onClick={onOpen}>
+      <Button
+        size="sm"
+        bg="main.lightBlue"
+        color="white"
+        fontSize="14px"
+        h="41px"
+        p="12px 16px"
+        _hover={{ bg: "main.blue" }}
+        onClick={onOpen}
+      >
         Connect Wallet
       </Button>
 

@@ -11,7 +11,7 @@ import {
 import { useEffect } from "react";
 import { useAccount, useSwitchChain } from "wagmi";
 
-const SwitchNetwork = () => {
+const SwitchNetworkModal = () => {
   const { isConnected, chainId } = useAccount();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { chains, switchChain } = useSwitchChain();
@@ -52,4 +52,4 @@ const SwitchNetwork = () => {
   );
 };
 
-export default SwitchNetwork;
+export default SwitchNetworkModal;

@@ -1,3 +1,4 @@
+import { BigNumber } from "@ethersproject/bignumber";
 import {
   Flex,
   Box,
@@ -22,21 +23,26 @@ import { useTrxContext } from "../../../store/trxContext";
 import {
   BUY_TOKENS_SCHEMAS,
   EXCHANGE_RATE,
+  MAX_BUY_TOKENS,
   paymentAddresses,
   stepsBuyAndCreateVesting,
   VESTING_PARAMS
 } from "../../../constants";
 import { handlerInput, validateInput } from "../../../utils";
 import { ChevronDownIcon } from "@chakra-ui/icons";
+import { useMainContext } from "../../../store/main";
 
 const privateKey = import.meta.env.VITE_OWNER_PRIVATE_KEY;
 const ownerAccount = privateKeyToAccount(`0x${privateKey}`);
 
 const BuyTokens = () => {
-  const { setStatusInfo, onOpen, setSteps } = useTrxContext();
   const { address } = useAccount();
-  const { vestingAddress } = useAddressesContext();
   const currentChain = useChainId();
+  const { data } = useMainContext();
+
+  const { setStatusInfo, onOpen, setSteps } = useTrxContext();
+
+  const { vestingAddress } = useAddressesContext();
   const { sendTransactionAsync: buyToken } = useSendTransaction();
   const { writeContractAsync } = useWriteContract();
 
@@ -129,36 +135,46 @@ const BuyTokens = () => {
 
   return (
     <Flex
-      order={["1", "0"]}
+      order={{ base: 1, lg: 0 }}
       flexDir="column"
       gap="16px"
-      padding="16px"
+      padding="24px 20px"
       w="100%"
       h="fit-content"
-      border="1px solid"
-      borderColor="gray.700"
-      borderRadius="8px"
+      border="2px solid"
+      borderColor="main.darkBlue"
+      borderRadius="12px"
     >
       <FormControl isInvalid={!!buyValidateInput.errorMessage}>
         <Flex
           flexDir="column"
           border="1px solid"
-          borderColor="gray.700"
-          borderRadius="8px"
-          p="10px 16px"
-          gap="6px"
+          borderColor="main.darkBlue"
+          borderRadius="4px"
+          p="20px 24px"
+          gap="8px"
         >
-          <Text>You buy</Text>
+          <Text fontSize="16px" color="whiteAlpha.700">
+            You buy
+          </Text>
           <Flex justifyContent="space-between" alignItems="end" gap="5px">
-            <Box>LEKS</Box>
+            <Box
+              p="8px"
+              borderRadius="4px"
+              border="1px solid"
+              borderColor="main.darkBlue"
+              fontSize="16px"
+            >
+              LEKS
+            </Box>
             <Input
               type="string"
               variant="unstyled"
               value={valueBuy}
               onChange={(e) => handleInputBuyChange(e)}
               placeholder="Enter amount"
-              w="50%"
-              fontSize="22px"
+              w={{ base: "60%", md: "50%" }}
+              fontSize="24px"
             />
           </Flex>
         </Flex>
@@ -170,12 +186,14 @@ const BuyTokens = () => {
       <Flex
         flexDir="column"
         border="1px solid"
-        borderColor="gray.700"
-        borderRadius="8px"
-        p="10px"
+        borderColor="main.darkBlue"
+        borderRadius="4px"
+        p="20px 24px"
         gap="8px"
       >
-        <Text>You pay</Text>
+        <Text fontSize="16px" color="whiteAlpha.700">
+          You pay
+        </Text>
         <Flex alignItems="end" justifyContent="space-between" gap="5px">
           <Menu>
             <MenuButton
@@ -187,12 +205,10 @@ const BuyTokens = () => {
             >
               {paymentAddress.name} <ChevronDownIcon />
             </MenuButton>
-            <MenuList bg="gray.800" border="none">
+            <MenuList>
               {paymentAddresses.map((e) => (
                 <MenuItem
-                  bg="gray.800"
                   color={e.name === paymentAddress.name ? "blue.500" : "withe"}
-                  _hover={{ bg: "gray.500" }}
                   key={e.address}
                   onClick={() => setPaymentAddress(e)}
                 >
@@ -204,31 +220,38 @@ const BuyTokens = () => {
           <Input
             type="string"
             variant="unstyled"
-            max={15000}
             value={valuePay}
             onChange={(e) => handleInputPayChange(e)}
             placeholder="Enter amount"
-            w="50%"
-            fontSize="22px"
+            w={{ base: "60%", md: "50%" }}
+            fontSize="24px"
           />
         </Flex>
       </Flex>
 
       <Flex
         border="1px solid"
-        borderColor="gray.700"
-        borderRadius="8px"
-        p="10px"
+        borderColor="main.darkBlue"
+        borderRadius="4px"
+        p="12px"
       >
-        <Text>
+        <Text fontSize="16px">
           1 LEKS = {EXCHANGE_RATE} {currentChain?.nativeCurrency.symbol}
         </Text>
       </Flex>
 
       <Button
-        colorScheme="blue"
+        bg="main.blue"
+        p="12px 16px"
+        borderRadius="8px"
+        _hover={{ bg: "main.lightBlue" }}
         onClick={handleBuyTokens}
-        isDisabled={!valueBuy?.length || !valuePay?.length}
+        _disabled={{ bg: "main.darkBlue" }}
+        isDisabled={
+          !valueBuy?.length ||
+          !valuePay?.length ||
+          data?.totalInfo.amount.eq(BigNumber.from(MAX_BUY_TOKENS))
+        }
       >
         Buy
       </Button>

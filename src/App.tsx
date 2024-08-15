@@ -7,7 +7,8 @@ import DefaultLayout from "./layout/DefaultLayout";
 import AddressesContractProvider from "./store";
 import TrxProvider from "./store/trxContext";
 import Main from "./page/main/Main";
-import SwitchNetwork from "./components/SwitchNetwork";
+import SwitchNetworkModal from "./components/SwitchNetworkModal";
+import MainProvider from "./store/main";
 
 const queryClient = new QueryClient();
 
@@ -19,8 +20,10 @@ const App = () => {
           <DefaultLayout>
             <AddressesContractProvider>
               <TrxProvider>
-                <SwitchNetwork />
-                <Main />
+                <SwitchNetworkModal />
+                <MainProvider>
+                  <Main />
+                </MainProvider>
               </TrxProvider>
             </AddressesContractProvider>
           </DefaultLayout>
