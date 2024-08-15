@@ -28,7 +28,12 @@ const Main = () => {
     <Flex flexDir="column" gap="10px">
       <Heading size="lg">Check your airdrop balance or buy $LEKS token</Heading>
 
-      <Flex justifyContent="space-between" gap="10px" minH="72px">
+      <Flex
+        flexDir={["column", "row"]}
+        justifyContent="space-between"
+        gap="10px"
+        minH="72px"
+      >
         <InfoAboutBoughtToknes />
 
         <BuyTokens />

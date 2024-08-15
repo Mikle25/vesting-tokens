@@ -104,6 +104,7 @@ const InfoAboutBoughtToknes = () => {
 
   return (
     <Flex
+      order={["2", "0"]}
       h="fit-content"
       minH="100px"
       w="100%"

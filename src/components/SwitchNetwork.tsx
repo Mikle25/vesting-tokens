@@ -8,16 +8,19 @@ import {
   Flex,
   Button
 } from "@chakra-ui/react";
+import { useEffect } from "react";
 import { useAccount, useSwitchChain } from "wagmi";
 
 const SwitchNetwork = () => {
-  const { chainId } = useAccount();
-  const { isOpen, onClose } = useDisclosure({ defaultIsOpen: true });
+  const { isConnected, chainId } = useAccount();
+  const { isOpen, onOpen, onClose } = useDisclosure();
   const { chains, switchChain } = useSwitchChain();
 
-  if (chains.find((el) => el.id === chainId) !== undefined) {
-    return <></>;
-  }
+  useEffect(() => {
+    if (isConnected && chains.find((el) => el.id === chainId) === undefined) {
+      onOpen();
+    }
+  }, [chainId, chains, isConnected]);
 
   return (
     <Modal
@@ -28,7 +31,7 @@ const SwitchNetwork = () => {
     >
       <ModalOverlay />
       <ModalContent>
-        <ModalHeader>Wallet connect</ModalHeader>
+        <ModalHeader>Switch network</ModalHeader>
         <ModalBody padding="20px 16px">
           <Flex gap="10px">
             {chains.map((c) => (

@@ -129,6 +129,7 @@ const BuyTokens = () => {
 
   return (
     <Flex
+      order={["1", "0"]}
       flexDir="column"
       gap="16px"
       padding="16px"

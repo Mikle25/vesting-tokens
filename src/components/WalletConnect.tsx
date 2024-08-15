@@ -18,13 +18,12 @@ import { shortenAddress } from "../utils";
 import WalletConnectIcon from "../assets/wallet-connect.svg";
 
 const WalletConnect = () => {
-  const { address, isConnected, chain } = useAccount();
+  const { address, isConnected } = useAccount();
   const { disconnect } = useDisconnect();
 
   if (isConnected) {
     return (
       <Flex alignItems="center" gap="10px">
-        <Text color="blue.600">{chain?.name}</Text>
         <Text color="blue.600">{shortenAddress(address as string)}</Text>
         <Button
           size="sm"
@@ -51,6 +50,7 @@ const WalletModal = () => {
 
   const handleConnect = (connector: Connector) => {
     connect({ connector });
+    onClose();
   };
 
   const _connectors = connectors.map((e) => {
