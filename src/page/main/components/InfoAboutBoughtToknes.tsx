@@ -114,16 +114,17 @@ const InfoAboutBoughtToknes = () => {
         )}
       </Flex>
 
-      {data?.totalInfo.amount.lt(BigNumber.from(MAX_BUY_TOKENS)) && (
-        <Flex
-          padding="16px"
-          border="2px solid"
-          borderColor="main.darkBlue"
-          borderRadius="12px"
-        >
-          <Text>Want more? Buy here in a few clicks!</Text>
-        </Flex>
-      )}
+      {data?.totalInfo.amount.lt(BigNumber.from(MAX_BUY_TOKENS)) &&
+        !data?.totalInfo.amount.isZero() && (
+          <Flex
+            padding="16px"
+            border="2px solid"
+            borderColor="main.darkBlue"
+            borderRadius="12px"
+          >
+            <Text>Want more? Buy here in a few clicks!</Text>
+          </Flex>
+        )}
     </Flex>
   );
 };

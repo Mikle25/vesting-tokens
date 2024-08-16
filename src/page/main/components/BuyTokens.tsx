@@ -18,7 +18,6 @@ import { privateKeyToAccount } from "viem/accounts";
 import { useAccount, useSendTransaction, useWriteContract } from "wagmi";
 import { VESTING_ABI__factory } from "../../../interfaces/typechain";
 import { useAddressesContext } from "../../../hooks/context/useAddressesContext";
-import { useChainId } from "../../../hooks/useChainId";
 import { useTrxContext } from "../../../store/trxContext";
 import {
   BUY_TOKENS_SCHEMAS,
@@ -37,8 +36,7 @@ const ownerAccount = privateKeyToAccount(`0x${privateKey}`);
 
 const BuyTokens = () => {
   const { address } = useAccount();
-  const currentChain = useChainId();
-  const { data } = useMainContext();
+  const { data, maticPrice } = useMainContext();
 
   const { setStatusInfo, onOpen, setSteps } = useTrxContext();
 
@@ -51,11 +49,35 @@ const BuyTokens = () => {
 
   const [paymentAddress, setPaymentAddress] = useState(paymentAddresses[0]);
 
+  const exchangeRate = useMemo(() => {
+    if (paymentAddress.name === "MATIC" && maticPrice !== undefined) {
+      const p = EXCHANGE_RATE / Number(maticPrice);
+      return parseFloat(p.toFixed(6));
+    }
+
+    return EXCHANGE_RATE;
+  }, [maticPrice, paymentAddress.name]);
+
+  const totalPayUSD = useMemo(() => {
+    if (!valuePay) return 0;
+
+    if (
+      paymentAddress.name === "MATIC" &&
+      maticPrice !== undefined &&
+      valuePay
+    ) {
+      const _value = Number(valuePay) * Number(maticPrice);
+      return parseFloat(_value.toFixed(2));
+    }
+
+    return valuePay;
+  }, [maticPrice, paymentAddress.name, valuePay]);
+
   const handleInputBuyChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = handlerInput(e, setValueBuy);
 
     if (value) {
-      setValuePay(String(+value * EXCHANGE_RATE));
+      setValuePay(String(+value * exchangeRate));
     } else if (value === "") {
       setValuePay("");
     }
@@ -65,7 +87,7 @@ const BuyTokens = () => {
     const value = handlerInput(e, setValuePay);
 
     if (value) {
-      setValueBuy(String(+value / EXCHANGE_RATE));
+      setValueBuy(String(+value / exchangeRate));
     } else if (value === "") {
       setValueBuy("");
     }
@@ -175,6 +197,7 @@ const BuyTokens = () => {
               placeholder="Enter amount"
               w={{ base: "60%", md: "50%" }}
               fontSize="24px"
+              textAlign="end"
             />
           </Flex>
         </Flex>
@@ -217,15 +240,20 @@ const BuyTokens = () => {
               ))}
             </MenuList>
           </Menu>
-          <Input
-            type="string"
-            variant="unstyled"
-            value={valuePay}
-            onChange={(e) => handleInputPayChange(e)}
-            placeholder="Enter amount"
-            w={{ base: "60%", md: "50%" }}
-            fontSize="24px"
-          />
+          <Flex flexDir="column" gap="5px" w={{ base: "60%", md: "50%" }}>
+            <Input
+              type="string"
+              variant="unstyled"
+              value={valuePay}
+              onChange={(e) => handleInputPayChange(e)}
+              placeholder="Enter amount"
+              fontSize="24px"
+              textAlign="end"
+            />
+            <Text fontSize="16px" color="whiteAlpha.500" alignSelf="end">
+              ${totalPayUSD}
+            </Text>
+          </Flex>
         </Flex>
       </Flex>
 
@@ -236,7 +264,7 @@ const BuyTokens = () => {
         p="12px"
       >
         <Text fontSize="16px">
-          1 LEKS = {EXCHANGE_RATE} {currentChain?.nativeCurrency.symbol}
+          1 LEKS = {exchangeRate} {paymentAddress.name}
         </Text>
       </Flex>
 

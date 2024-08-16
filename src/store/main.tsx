@@ -10,6 +10,7 @@ import {
 } from "../interfaces/typechain";
 import { useTrxContext } from "./trxContext";
 import { BigNumber } from "@ethersproject/bignumber";
+import { getMaticPrice } from "../api/maticPrice";
 
 interface IMainParams {
   data:
@@ -27,6 +28,7 @@ interface IMainParams {
       }
     | undefined;
   isLoading: boolean;
+  maticPrice?: string;
 }
 
 export const MainContext = createContext({} as IMainParams);
@@ -107,8 +109,32 @@ const MainProvider: FC<PropsWithChildren> = ({ children }) => {
       }
     }
   });
+
+  const fetcherPrice = async () => {
+    try {
+      const result = await getMaticPrice();
+
+      localStorage.setItem("matic-price", JSON.stringify(result));
+
+      return result;
+    } catch (e) {
+      console.error(e);
+      const result = localStorage.getItem("matic-price");
+      if (result) {
+        return JSON.parse(result);
+      }
+    }
+  };
+
+  const { data: maticPrice } = useSWR(["matic-price"], fetcherPrice, {
+    revalidateOnFocus: false,
+    dedupingInterval: 60000
+  });
+
   return (
-    <MainContext.Provider value={{ data, isLoading }}>
+    <MainContext.Provider
+      value={{ data, isLoading, maticPrice: maticPrice?.maticusd }}
+    >
       {children}
     </MainContext.Provider>
   );
