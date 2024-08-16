@@ -17,7 +17,7 @@ const AppHeader = () => {
       <Flex alignItems="center" gap="8px">
         <Flex alignItems="center" gap="8px">
           <Image src={Logo} alt="Logo" w="30px" h="30px" />
-          <Text display={{ base: "none", md: "block" }} fontSize="18px">
+          <Text display={{ base: "none", md: "block" }} color="main.lightBlue" fontSize="18px">
             Lecksis
           </Text>
         </Flex>
@@ -31,10 +31,10 @@ const AppHeader = () => {
         >
           <Icon
             as={ArrowForwardIcon}
-            color="main.lightBlue"
+            color="main.blue"
             transform="rotate(180deg)"
           />
-          <Text color="main.lightBlue">back to website</Text>
+          <Text color="main.blue">back to website</Text>
         </Flex>
       </Flex>
 
