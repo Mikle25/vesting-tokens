@@ -23,20 +23,22 @@ const getIcons = (id?: number) => {
 };
 
 const SwitchNetwork = () => {
-  const { chain } = useAccount();
+  const { chain, isConnected } = useAccount();
   const { chains, switchChain } = useSwitchChain();
   return (
     <Menu>
-      <MenuButton
-        as={Button}
-        bg="transparent"
-        p="0px"
-        _hover={{ bg: "transparent" }}
-        _active={{ bg: "transparent" }}
-        rightIcon={<ChevronDownIcon color="white" />}
-      >
-        <Image src={getIcons(chain?.id)} boxSize={5} />
-      </MenuButton>
+      {isConnected && (
+        <MenuButton
+          as={Button}
+          bg="transparent"
+          p="0px"
+          _hover={{ bg: "transparent" }}
+          _active={{ bg: "transparent" }}
+          rightIcon={<ChevronDownIcon color="white" />}
+        >
+          <Image src={getIcons(chain?.id)} boxSize={5} />
+        </MenuButton>
+      )}
       <MenuList>
         {chains.map((c) => (
           <MenuItem
